@@ -27,6 +27,15 @@
     (is (not (ids/lei? "fake00testlei0000134")) "小文字")
     (is (not (ids/lei? nil)))))
 
+(deftest identifier-shape-boundaries
+  (doseq [[scheme valid-shape invalid-shape]
+          [[:gb-company-number "ZZ999999" "zz999999"]
+           [:us-sec-cik "0009990001" "009990001"]
+           [:ca-corporation-number "999000" "99900"]]]
+    (testing (name scheme)
+      (is (empty? (schema/identifier-problems {:scheme scheme :value valid-shape})))
+      (is (seq (schema/identifier-problems {:scheme scheme :value invalid-shape}))))))
+
 (deftest csv-line
   (is (= ["a" "b,c" "d\"e" ""] (csv/parse-line "\"a\",\"b,c\",\"d\"\"e\",\"\"")))
   (is (= ["a" "" "c"] (csv/parse-line "a,,c")))
@@ -84,6 +93,24 @@
                               :entity/status :active
                               :entity/identifiers [{:scheme :jp-corporate-number :value "8990000000001"}]
                               :source {:id :x}}))))
+
+(deftest optional-entity-dates
+  (let [record {:entity/id "synthetic:1"
+                :entity/jurisdiction "GB"
+                :entity/name "架空法人"
+                :entity/status :active
+                :entity/identifiers [{:scheme :gb-company-number :value "ZZ999999"}]
+                :source {:id :synthetic :attribution "synthetic fixture"}}]
+    (is (schema/valid? record) "日付の省略を許容する")
+    (doseq [field [:entity/registered-on :entity/closed-on]]
+      (testing (name field)
+        (is (schema/valid? (assoc record field nil)))
+        (doseq [valid-date ["2026-01-31" "2024-02-29" "2000-02-29"]]
+          (is (schema/valid? (assoc record field valid-date)) valid-date))
+        (doseq [invalid-date ["" "2026-00-01" "2026-13-01" "2026-01-00"
+                              "2026-01-40" "2026-04-31" "2026-02-29" "1900-02-29"]]
+          (is (not (schema/valid? (assoc record field invalid-date)))
+              (pr-str invalid-date)))))))
 
 (deftest catalog-shape
   (is (= 19 (count catalog)) "GLEIF＋移植元の 18 法域")

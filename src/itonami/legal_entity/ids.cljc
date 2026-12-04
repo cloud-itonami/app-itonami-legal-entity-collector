@@ -125,9 +125,24 @@
   [s]
   (and (string? s) (boolean (re-matches #"[A-Z]{2}" s))))
 
+(defn- decimal [s]
+  (reduce (fn [n c] (+ (* n 10) (digit c))) 0 s))
+
 (defn iso-date?
+  "YYYY-MM-DD 形式の実在するグレゴリオ暦日かを検証する。"
   [s]
-  (and (string? s) (boolean (re-matches #"\d{4}-\d{2}-\d{2}" s))))
+  (boolean
+   (when (string? s)
+     (when-let [[_ year month day] (re-matches #"([0-9]{4})-([0-9]{2})-([0-9]{2})" s)]
+       (let [year (decimal year)
+             leap? (and (zero? (mod year 4))
+                        (or (not (zero? (mod year 100))) (zero? (mod year 400))))
+             last-day (case (decimal month)
+                        (1 3 5 7 8 10 12) 31
+                        (4 6 9 11) 30
+                        2 (if leap? 29 28)
+                        0)]
+         (<= 1 (decimal day) last-day))))))
 
 
 ;; --- BR CNPJ ----------------------------------------------------------------
