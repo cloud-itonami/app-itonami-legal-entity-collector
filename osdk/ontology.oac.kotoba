@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-legal-entity-collector
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.legalentitycollector.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-legal-entity-collector")
+  (:iri-base "https://itonami.cloud/ns/legal-entity-collector#")
+
+  (class :legal-entity-collector/LegalEntityRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:legal-entity-collector/DomainGovernedArtifact])
+    (:primary-key :legal-entity-collector/entityId)
+    (:required [:legal-entity-collector/entityId :legal-entity-collector/canonicalName :legal-entity-collector/leiCode :legal-entity-collector/jurisdictionCode :legal-entity-collector/registrationNumber :legal-entity-collector/entityStatus :legal-entity-collector/incorporationDate :legal-entity-collector/sourceId])
+    (:invariant "leiCode must pass ISO 7064 MOD 97-10 validation; isIndividualFiler must be false for records retained in the collection")
+    (:meaning "Normalized entity record conforming to the common schema defined in schema.cljc"))
+
+  (class :legal-entity-collector/RegistrySource
+    (:extends [:kotoba/Resource])
+    (:implements [:legal-entity-collector/DomainGovernedArtifact])
+    (:primary-key :legal-entity-collector/sourceId)
+    (:required [:legal-entity-collector/sourceId :legal-entity-collector/sourceName :legal-entity-collector/jurisdictionCode :legal-entity-collector/accessMethod :legal-entity-collector/licenseType :legal-entity-collector/isActive :legal-entity-collector/blockedReason :legal-entity-collector/runId :legal-entity-collector/catalogEntryId])
+    (:invariant "isActive must be true for sources referenced by active CollectionRuns; blockedReason must be non-empty when isActive is false")
+    (:meaning "Public corporate registry or data feed tracked in sources/catalog.edn"))
+
+  (class :legal-entity-collector/CollectionRun
+    (:extends [:kotoba/Resource])
+    (:implements [:legal-entity-collector/DomainGovernedArtifact])
+    (:primary-key :legal-entity-collector/runId)
+    (:required [:legal-entity-collector/runId :legal-entity-collector/startedAt :legal-entity-collector/completedAt :legal-entity-collector/status :legal-entity-collector/recordsCollected :legal-entity-collector/recordsRejected :legal-entity-collector/triggeredBy])
+    (:invariant "completedAt must be null when status is Running; recordsCollected plus recordsRejected must not exceed total processed")
+    (:meaning "Execution instance of the collector pipeline against one or more sources"))
+
+  (class :legal-entity-collector/IdentifierValidation
+    (:extends [:kotoba/Resource])
+    (:implements [:legal-entity-collector/DomainGovernedArtifact])
+    (:primary-key :legal-entity-collector/validationId)
+    (:required [:legal-entity-collector/validationId :legal-entity-collector/identifierType :legal-entity-collector/identifierValue :legal-entity-collector/isValid :legal-entity-collector/validationRule :legal-entity-collector/validatedAt :legal-entity-collector/entityId])
+    (:invariant "isValid must be true only when validationRule matches the identifierType (e.g., iso7064-mod97-10 for lei)")
+    (:meaning "Validation event for a legal entity identifier using check-digit or MOD algorithms"))
+
+  (class :legal-entity-collector/JurisdictionStatus
+    (:extends [:kotoba/Resource])
+    (:implements [:legal-entity-collector/DomainGovernedArtifact])
+    (:primary-key :legal-entity-collector/statusId)
+    (:required [:legal-entity-collector/statusId :legal-entity-collector/jurisdictionCode :legal-entity-collector/jurisdictionName :legal-entity-collector/supportLevel :legal-entity-collector/blockedReason :legal-entity-collector/reviewedAt :legal-entity-collector/hasIndividualExclusion :legal-entity-collector/sourceId])
+    (:invariant "supportLevel must be blocked if and only if blockedReason is non-empty; supportLevel must not be full if hasIndividualExclusion is true with")
+    (:meaning "Support and blocking status for a country or territory in the collection scope"))
+
+  (class :legal-entity-collector/SourceCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:legal-entity-collector/DomainGovernedArtifact])
+    (:primary-key :legal-entity-collector/catalogEntryId)
+    (:required [:legal-entity-collector/catalogEntryId :legal-entity-collector/sourceId :legal-entity-collector/rateLimitPerMinute :legal-entity-collector/dataFormat :legal-entity-collector/exclusionRules :legal-entity-collector/lastUpdated])
+    (:invariant "rateLimitPerMinute must be positive when accessMethod is API; dataFormat must match the source's declared format")
+    (:meaning "Configuration entry in sources/catalog.edn describing collection constraints for a source"))
+
+  (relation :legal-entity-collector/sourceProvidesRecord
+    (:from :legal-entity-collector/RegistrySource)
+    (:to :legal-entity-collector/LegalEntityRecord)
+    (:foreign-key :legal-entity-collector/sourceId))
+
+  (relation :legal-entity-collector/runTargetsSource
+    (:from :legal-entity-collector/CollectionRun)
+    (:to :legal-entity-collector/RegistrySource)
+    (:foreign-key :legal-entity-collector/runId))
+
+  (relation :legal-entity-collector/recordHasValidation
+    (:from :legal-entity-collector/LegalEntityRecord)
+    (:to :legal-entity-collector/IdentifierValidation)
+    (:foreign-key :legal-entity-collector/entityId))
+
+  (relation :legal-entity-collector/sourceCoversJurisdiction
+    (:from :legal-entity-collector/RegistrySource)
+    (:to :legal-entity-collector/JurisdictionStatus)
+    (:foreign-key :legal-entity-collector/sourceId))
+
+  (relation :legal-entity-collector/catalogEntryDescribesSource
+    (:from :legal-entity-collector/SourceCatalogEntry)
+    (:to :legal-entity-collector/RegistrySource)
+    (:foreign-key :legal-entity-collector/catalogEntryId))
+
+  (action :legal-entity-collector/register-legal-entity
+    (:target :legal-entity-collector/LegalEntityRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or upsert a normalized legal entity record from a registry extraction."))
+
+  (action :legal-entity-collector/validate-identifier
+    (:target :legal-entity-collector/IdentifierValidation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run a check-digit or MOD 97-10 validation on a legal entity identifier."))
+
+  (action :legal-entity-collector/start-collection-run
+    (:target :legal-entity-collector/CollectionRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a new collection run against specified registry sources."))
+
+  (action :legal-entity-collector/update-jurisdiction-status
+    (:target :legal-entity-collector/JurisdictionStatus)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Change the support level or blocked reason for a jurisdiction."))
+
+  (action :legal-entity-collector/sync-registry-source
+    (:target :legal-entity-collector/RegistrySource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a data synchronization for a registry source and update lastSyncedAt."))
+
+)

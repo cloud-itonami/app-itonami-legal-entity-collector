@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-legal-entity-collector-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiLegalEntityCollector",
+  "ontologySha256": "beada8f795d0814b99c62e98ed8f63d514a5a10393a9172c0940f75f225faf82",
+  "ontologyMetadataSha256": "89778857f1fbcc928fa4144b90361e089566d2d5dd29390a9936f7f4f9c949fb",
+  "sdkTreeSha256": "380899b95310153daf6bcbaac0803125d310e61216548ae81a25988f5bd92d3e",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "cf8d09e21f3a7dbd30098ef99438bc7cb82f784cf4b20fcb17571357ad09ceec"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "5388e23036f357283d3a367a20b4ca3f2091fe2966481c0bf1005372f9cdff9c"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "d462207aef4654f1247ebf4187c6a976e35fa01d56a1b96fc3e33e413d60e905"
+    },
+    {
+      "path": "sdk/ontology/actions/registerLegalEntity.ts",
+      "sha256": "0ce1018e39110bdd5ff20f39f4a544775b2aebc2f5a9c4958fcc95b257212241"
+    },
+    {
+      "path": "sdk/ontology/actions/startCollectionRun.ts",
+      "sha256": "cd71e68f9c21604dbf228f5856ae3b8e2b13fa9697ce234e7ed6bb5cc30298f7"
+    },
+    {
+      "path": "sdk/ontology/actions/syncRegistrySource.ts",
+      "sha256": "d24f7b167f9952dec8fb0faa26bf3d72eeb3f852fcd056b85085149201db9da2"
+    },
+    {
+      "path": "sdk/ontology/actions/updateJurisdictionStatus.ts",
+      "sha256": "649f95d9c73582b744a448d98123243dea2f08f0e80fc49c5f6ad0c162a9ed27"
+    },
+    {
+      "path": "sdk/ontology/actions/validateIdentifier.ts",
+      "sha256": "376a78621019b84de2fff4ae5190312c6225ed019d1d930fc91894e7582f16d7"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "cfbd300d29ea4e3108dc66b83b13c4be802328758df2dd5e2669396591676505"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "c38cbb3dbe59cce6062fd5cb90d1210f51b075b60737fb954828608d351eca99"
+    },
+    {
+      "path": "sdk/ontology/objects/CollectionRun.ts",
+      "sha256": "3ffd76e88ac52b92efeec4c13c2fed575e30df51844feb97d9c491867823fd6e"
+    },
+    {
+      "path": "sdk/ontology/objects/IdentifierValidation.ts",
+      "sha256": "2b59b2cb592c1c09687d8d553b72dab92d11dcfb3b18faf7941d46311c99c643"
+    },
+    {
+      "path": "sdk/ontology/objects/JurisdictionStatus.ts",
+      "sha256": "514b22fa7e563e46650c33caf3276cd8ab5a1872eee3c7856a1c91acf0bb1942"
+    },
+    {
+      "path": "sdk/ontology/objects/LegalEntityRecord.ts",
+      "sha256": "e5ffed472957d490b37eac6ae11a885bc887bf8493f5df83e62ecdfee3f18b20"
+    },
+    {
+      "path": "sdk/ontology/objects/RegistrySource.ts",
+      "sha256": "4fa634138272db0dafe3ba1f0e66fe5504dfb524de1265f8275aaf7a15d7a41f"
+    },
+    {
+      "path": "sdk/ontology/objects/SourceCatalogEntry.ts",
+      "sha256": "55a1f06da16353b2336369057fd2c090a2b6618514337e7b0fafb2b8e253f476"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
