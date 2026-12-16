@@ -18,22 +18,23 @@ import type {
 export namespace JurisdictionStatus {
   export type PropertyKeys =
     | 'blockedReason'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'dataVolumeEstimate'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasIndividualExclusion'
     | 'jurisdictionCode'
     | 'jurisdictionName'
-    | 'reviewedAt'
-    | 'sourceId'
-    | 'statusId'
-    | 'supportLevel'
+    | 'lastVerifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredSource: $SingleLinkAccessor<RegistrySource>;
+    readonly governedSources: RegistrySource.ObjectSet;
   }
 
   export interface Props {
@@ -46,9 +47,21 @@ export namespace JurisdictionStatus {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DataVolumeEstimate'
+     */
+    readonly dataVolumeEstimate: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -70,15 +83,9 @@ export namespace JurisdictionStatus {
     /**
      *   property status: active
      *
-     *   display name: 'HasIndividualExclusion'
-     */
-    readonly hasIndividualExclusion: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'JurisdictionCode'
      */
-    readonly jurisdictionCode: $PropType['string'] | undefined;
+    readonly jurisdictionCode: $PropType['string'];
     /**
      *   property status: active
      *
@@ -88,27 +95,27 @@ export namespace JurisdictionStatus {
     /**
      *   property status: active
      *
-     *   display name: 'ReviewedAt'
+     *   display name: 'LastVerifiedAt'
      */
-    readonly reviewedAt: $PropType['timestamp'] | undefined;
+    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StatusId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly statusId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SupportLevel'
+     *   display name: 'Status'
      */
-    readonly supportLevel: $PropType['string'] | undefined;
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -142,16 +149,16 @@ export interface JurisdictionStatus extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'JurisdictionStatus';
-  primaryKeyApiName: 'statusId';
+  primaryKeyApiName: 'jurisdictionCode';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: JurisdictionStatus.ObjectSet;
     props: JurisdictionStatus.Props;
     linksType: JurisdictionStatus.Links;
     strictProps: JurisdictionStatus.StrictProps;
-    requiredProps: 'statusId';
+    requiredProps: 'jurisdictionCode';
     apiName: 'JurisdictionStatus';
-    description: 'Tracking record for whether a jurisdiction is supported, blocked, or pending for legal entity collection.';
+    description: "Tracking record for the availability and accessibility of a jurisdiction's public registry.";
     displayName: 'Jurisdiction Status';
     icon: {
       type: 'blueprint';
@@ -160,16 +167,16 @@ export interface JurisdictionStatus extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredSource: $ObjectMetadata.Link<RegistrySource, false>;
+      governedSources: $ObjectMetadata.Link<RegistrySource, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'statusId';
+    primaryKeyApiName: 'jurisdictionCode';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -181,9 +188,21 @@ export interface JurisdictionStatus extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DataVolumeEstimate'
+       */
+      dataVolumeEstimate: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,15 +224,9 @@ export interface JurisdictionStatus extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasIndividualExclusion'
-       */
-      hasIndividualExclusion: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'JurisdictionCode'
        */
-      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      jurisdictionCode: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,27 +236,27 @@ export interface JurisdictionStatus extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReviewedAt'
+       *   display name: 'LastVerifiedAt'
        */
-      reviewedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceId'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatusId'
+       *   display name: 'RepositoryAnchorId'
        */
-      statusId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SupportLevel'
+       *   display name: 'Status'
        */
-      supportLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,7 +272,7 @@ export interface JurisdictionStatus extends $ObjectTypeDefinition {
     };
     rid: 'ri.JurisdictionStatus';
     status: 'ACTIVE';
-    titleProperty: 'statusId';
+    titleProperty: 'jurisdictionCode';
     type: 'object';
     visibility: undefined;
   };
@@ -269,7 +282,7 @@ export const JurisdictionStatus = {
   type: 'object',
   apiName: 'JurisdictionStatus',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'statusId',
+  primaryKeyApiName: 'jurisdictionCode',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.JurisdictionStatus',

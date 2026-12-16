@@ -1,8 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CollectionRun } from './CollectionRun.js';
 import type { RegistrySource } from './RegistrySource.js';
 import type { IdentifierValidation } from './IdentifierValidation.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,7 +21,7 @@ import type {
 
 export namespace LegalEntityRecord {
   export type PropertyKeys =
-    | 'canonicalName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -27,24 +30,32 @@ export namespace LegalEntityRecord {
     | 'governanceStatus'
     | 'incorporationDate'
     | 'jurisdictionCode'
+    | 'legalName'
     | 'leiCode'
+    | 'ontologyVerificationState'
     | 'registrationNumber'
+    | 'repositoryAnchorId'
+    | 'runId'
     | 'sourceId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'validationId';
 
   export interface Links {
-    readonly providingSource: $SingleLinkAccessor<RegistrySource>;
-    readonly validationEvents: IdentifierValidation.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly originatingRun: $SingleLinkAccessor<CollectionRun>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceRegistry: $SingleLinkAccessor<RegistrySource>;
+    readonly validatedEntity: $SingleLinkAccessor<IdentifierValidation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CanonicalName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly canonicalName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,15 +107,39 @@ export namespace LegalEntityRecord {
     /**
      *   property status: active
      *
+     *   display name: 'LegalName'
+     */
+    readonly legalName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LeiCode'
      */
     readonly leiCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RegistrationNumber'
      */
     readonly registrationNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunId'
+     */
+    readonly runId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,6 +158,12 @@ export namespace LegalEntityRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationId'
+     */
+    readonly validationId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -153,7 +194,7 @@ export interface LegalEntityRecord extends $ObjectTypeDefinition {
     strictProps: LegalEntityRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LegalEntityRecord';
-    description: 'A normalized legal entity extracted from a public registry, conforming to the common schema in schema.cljc.';
+    description: 'A normalized legal entity record conforming to the Itonami common schema, sourced from a public registry.';
     displayName: 'Legal Entity Record';
     icon: {
       type: 'blueprint';
@@ -162,14 +203,17 @@ export interface LegalEntityRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      providingSource: $ObjectMetadata.Link<RegistrySource, false>;
-      validationEvents: $ObjectMetadata.Link<IdentifierValidation, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      originatingRun: $ObjectMetadata.Link<CollectionRun, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceRegistry: $ObjectMetadata.Link<RegistrySource, false>;
+      validatedEntity: $ObjectMetadata.Link<IdentifierValidation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -178,9 +222,9 @@ export interface LegalEntityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CanonicalName'
+       *   display name: 'CanonicalTargetId'
        */
-      canonicalName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -232,15 +276,39 @@ export interface LegalEntityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LegalName'
+       */
+      legalName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LeiCode'
        */
       leiCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RegistrationNumber'
        */
       registrationNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunId'
+       */
+      runId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,6 +327,12 @@ export interface LegalEntityRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationId'
+       */
+      validationId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.LegalEntityRecord';
     status: 'ACTIVE';

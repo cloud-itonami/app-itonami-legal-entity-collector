@@ -17,25 +17,34 @@ import type {
 
 export namespace IdentifierValidation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'identifierType'
     | 'identifierValue'
     | 'isValid'
+    | 'ontologyVerificationState'
+    | 'relatedEntityId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validatedAt'
     | 'validationDigest'
     | 'validationId'
-    | 'validationRule';
+    | 'validationMethod';
 
   export interface Links {
-    readonly validatedRecord: $SingleLinkAccessor<LegalEntityRecord>;
+    readonly validations: LegalEntityRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,12 +57,6 @@ export namespace IdentifierValidation {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,6 +90,24 @@ export namespace IdentifierValidation {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RelatedEntityId'
+     */
+    readonly relatedEntityId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -111,9 +132,9 @@ export namespace IdentifierValidation {
     /**
      *   property status: active
      *
-     *   display name: 'ValidationRule'
+     *   display name: 'ValidationMethod'
      */
-    readonly validationRule: $PropType['string'] | undefined;
+    readonly validationMethod: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +165,7 @@ export interface IdentifierValidation extends $ObjectTypeDefinition {
     strictProps: IdentifierValidation.StrictProps;
     requiredProps: 'validationId';
     apiName: 'IdentifierValidation';
-    description: 'A validation check performed on a legal entity identifier such as CNPJ check digits or LEI MOD 97-10.';
+    description: 'Validation result for a legal entity identifier against checksum or format rules.';
     displayName: 'Identifier Validation';
     icon: {
       type: 'blueprint';
@@ -153,18 +174,24 @@ export interface IdentifierValidation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      validatedRecord: $ObjectMetadata.Link<LegalEntityRecord, false>;
+      validations: $ObjectMetadata.Link<LegalEntityRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'validationId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,12 +204,6 @@ export interface IdentifierValidation extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,6 +237,24 @@ export interface IdentifierValidation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RelatedEntityId'
+       */
+      relatedEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -240,9 +279,9 @@ export interface IdentifierValidation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ValidationRule'
+       *   display name: 'ValidationMethod'
        */
-      validationRule: $PropertyDef<'string', 'nullable', 'single'>;
+      validationMethod: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.IdentifierValidation';
     status: 'ACTIVE';

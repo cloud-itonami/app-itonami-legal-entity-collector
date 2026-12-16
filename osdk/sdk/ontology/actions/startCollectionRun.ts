@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace startCollectionRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
@@ -41,6 +47,12 @@ export namespace startCollectionRun {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     recordsCollected: {
       displayName: 'RecordsCollected';
       multiplicity: false;
@@ -52,6 +64,12 @@ export namespace startCollectionRun {
       multiplicity: false;
       nullable: true;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     runId: {
       displayName: 'RunId';
@@ -92,9 +110,11 @@ export namespace startCollectionRun {
   };
 
   /**
-   * Initiate a new collection run against specified registry sources.
+   * Initiate a new collection run against configured registry sources for the specified jurisdictions.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -105,9 +125,13 @@ export namespace startCollectionRun {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly recordsCollected?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly recordsRejected?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runId: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +149,7 @@ export namespace startCollectionRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiate a new collection run against specified registry sources.
+     * Initiate a new collection run against configured registry sources for the specified jurisdictions.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: startCollectionRun.Params,
@@ -140,19 +164,22 @@ export namespace startCollectionRun {
 }
 
 /**
- * Initiate a new collection run against specified registry sources.
+ * Initiate a new collection run against configured registry sources for the specified jurisdictions.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} [recordsCollected]
  * @param {ActionParam.PrimitiveType<"integer">} [recordsRejected]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} runId
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"string">} status
@@ -163,7 +190,7 @@ export namespace startCollectionRun {
 export interface startCollectionRun extends ActionDefinition<startCollectionRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'startCollectionRun';
-    description: 'Initiate a new collection run against specified registry sources.';
+    description: 'Initiate a new collection run against configured registry sources for the specified jurisdictions.';
     displayName: 'Start Collection Run';
     modifiedEntities: {
       CollectionRun: {

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-legal-entity-collector under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,50 +128,28 @@ export const objLegalEntityRecord = defineObject({
   apiName: "LegalEntityRecord",
   displayName: "Legal Entity Record",
   pluralDisplayName: "Legal Entity Records",
-  description: "A normalized legal entity extracted from a public registry, conforming to the common schema in schema.cljc.",
+  description: "A normalized legal entity record conforming to the Itonami common schema, sourced from a public registry.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    canonicalName: str(),
-    leiCode: str(),
+    legalName: str(),
     jurisdictionCode: str(),
     registrationNumber: str(),
+    leiCode: str(),
     entityStatus: str(),
     incorporationDate: ts(),
-    sourceId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRegistrySource = defineObject({
-  apiName: "RegistrySource",
-  displayName: "Registry Source",
-  pluralDisplayName: "Registry Sources",
-  description: "A public corporate registry or data feed used as a collection source, tracked in sources/catalog.edn.",
-  primaryKeyPropertyApiName: "sourceId",
-  titlePropertyApiName: "sourceId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    sourceId: str(),
-    sourceName: str(),
-    jurisdictionCode: str(),
-    accessMethod: str(),
-    licenseType: str(),
-    isActive: bool(),
-    blockedReason: str(),
     runId: str(),
-    catalogEntryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceId: str(),
+    validationId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -137,7 +159,7 @@ export const objCollectionRun = defineObject({
   apiName: "CollectionRun",
   displayName: "Collection Run",
   pluralDisplayName: "Collection Runs",
-  description: "A single execution of the legal entity collector pipeline against one or more registry sources.",
+  description: "A single execution of the legal entity collection pipeline against one or more registry sources.",
   primaryKeyPropertyApiName: "runId",
   titlePropertyApiName: "runId",
   implementsInterfaces: interfaceMapping,
@@ -149,35 +171,42 @@ export const objCollectionRun = defineObject({
     recordsCollected: int(),
     recordsRejected: int(),
     triggeredBy: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objIdentifierValidation = defineObject({
-  apiName: "IdentifierValidation",
-  displayName: "Identifier Validation",
-  pluralDisplayName: "Identifier Validations",
-  description: "A validation check performed on a legal entity identifier such as CNPJ check digits or LEI MOD 97-10.",
-  primaryKeyPropertyApiName: "validationId",
-  titlePropertyApiName: "validationId",
+export const objRegistrySource = defineObject({
+  apiName: "RegistrySource",
+  displayName: "Registry Source",
+  pluralDisplayName: "Registry Sources",
+  description: "A public registry source configured for legal entity data collection.",
+  primaryKeyPropertyApiName: "sourceId",
+  titlePropertyApiName: "sourceId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    validationId: str(),
-    identifierType: str(),
-    identifierValue: str(),
-    isValid: bool(),
-    validationRule: str(),
-    validatedAt: ts(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceId: str(),
+    sourceName: str(),
+    jurisdictionCode: str(),
+    accessMethod: str(),
+    licenseType: str(),
+    isActive: bool(),
+    rateLimitPerMinute: int(),
+    catalogEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -187,23 +216,52 @@ export const objJurisdictionStatus = defineObject({
   apiName: "JurisdictionStatus",
   displayName: "Jurisdiction Status",
   pluralDisplayName: "Jurisdiction Statuses",
-  description: "Tracking record for whether a jurisdiction is supported, blocked, or pending for legal entity collection.",
-  primaryKeyPropertyApiName: "statusId",
-  titlePropertyApiName: "statusId",
+  description: "Tracking record for the availability and accessibility of a jurisdiction's public registry.",
+  primaryKeyPropertyApiName: "jurisdictionCode",
+  titlePropertyApiName: "jurisdictionCode",
   implementsInterfaces: interfaceMapping,
   properties: {
-    statusId: str(),
     jurisdictionCode: str(),
     jurisdictionName: str(),
-    supportLevel: str(),
+    status: str(),
     blockedReason: str(),
-    reviewedAt: ts(),
-    hasIndividualExclusion: bool(),
-    sourceId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastVerifiedAt: ts(),
+    dataVolumeEstimate: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objIdentifierValidation = defineObject({
+  apiName: "IdentifierValidation",
+  displayName: "Identifier Validation",
+  pluralDisplayName: "Identifier Validations",
+  description: "Validation result for a legal entity identifier against checksum or format rules.",
+  primaryKeyPropertyApiName: "validationId",
+  titlePropertyApiName: "validationId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    validationId: str(),
+    identifierType: str(),
+    identifierValue: str(),
+    isValid: bool(),
+    validationMethod: str(),
+    validatedAt: ts(),
+    relatedEntityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -213,30 +271,34 @@ export const objSourceCatalogEntry = defineObject({
   apiName: "SourceCatalogEntry",
   displayName: "Source Catalog Entry",
   pluralDisplayName: "Source Catalog Entrys",
-  description: "An entry in the sources/catalog.edn file describing a registry source and its collection constraints.",
+  description: "A catalog entry documenting a data source including its terms, constraints, and collection feasibility.",
   primaryKeyPropertyApiName: "catalogEntryId",
   titlePropertyApiName: "catalogEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
     catalogEntryId: str(),
-    sourceId: str(),
-    rateLimitPerMinute: int(),
-    dataFormat: str(),
-    exclusionRules: str(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceName: str(),
+    jurisdictionCode: str(),
+    accessUrl: str(),
+    termsSummary: str(),
+    isBlocked: bool(),
+    blockReason: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSourceProvidesRecord = defineLink({
-  apiName: "sourceProvidesRecord",
+export const linkRunCollectedRecords = defineLink({
+  apiName: "runCollectedRecords",
   one: {
-    object: objRegistrySource,
+    object: objCollectionRun,
     metadata: {
       apiName: "collectedRecords",
       displayName: "collectedRecords",
@@ -247,82 +309,82 @@ export const linkSourceProvidesRecord = defineLink({
   toMany: {
     object: objLegalEntityRecord,
     metadata: {
-      apiName: "providingSource",
-      displayName: "providingSource",
-      pluralDisplayName: "providingSource",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "sourceId",
-});
-
-export const linkRunTargetsSource = defineLink({
-  apiName: "runTargetsSource",
-  one: {
-    object: objCollectionRun,
-    metadata: {
-      apiName: "targetedSources",
-      displayName: "targetedSources",
-      pluralDisplayName: "targetedSources",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objRegistrySource,
-    metadata: {
-      apiName: "targetingRun",
-      displayName: "targetingRun",
-      pluralDisplayName: "targetingRun",
+      apiName: "originatingRun",
+      displayName: "originatingRun",
+      pluralDisplayName: "originatingRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "runId",
 });
 
-export const linkRecordHasValidation = defineLink({
-  apiName: "recordHasValidation",
-  one: {
-    object: objLegalEntityRecord,
-    metadata: {
-      apiName: "validationEvents",
-      displayName: "validationEvents",
-      pluralDisplayName: "validationEvents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objIdentifierValidation,
-    metadata: {
-      apiName: "validatedRecord",
-      displayName: "validatedRecord",
-      pluralDisplayName: "validatedRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSourceCoversJurisdiction = defineLink({
-  apiName: "sourceCoversJurisdiction",
+export const linkSourceProducedRecord = defineLink({
+  apiName: "sourceProducedRecord",
   one: {
     object: objRegistrySource,
     metadata: {
-      apiName: "jurisdictionStatuses",
-      displayName: "jurisdictionStatuses",
-      pluralDisplayName: "jurisdictionStatuses",
+      apiName: "producedRecords",
+      displayName: "producedRecords",
+      pluralDisplayName: "producedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objJurisdictionStatus,
+    object: objLegalEntityRecord,
     metadata: {
-      apiName: "coveredSource",
-      displayName: "coveredSource",
-      pluralDisplayName: "coveredSource",
+      apiName: "sourceRegistry",
+      displayName: "sourceRegistry",
+      pluralDisplayName: "sourceRegistry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "sourceId",
+});
+
+export const linkJurisdictionGovernsSource = defineLink({
+  apiName: "jurisdictionGovernsSource",
+  one: {
+    object: objJurisdictionStatus,
+    metadata: {
+      apiName: "governedSources",
+      displayName: "governedSources",
+      pluralDisplayName: "governedSources",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRegistrySource,
+    metadata: {
+      apiName: "governingJurisdiction",
+      displayName: "governingJurisdiction",
+      pluralDisplayName: "governingJurisdiction",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "jurisdictionCode",
+});
+
+export const linkValidationLinkedToEntity = defineLink({
+  apiName: "validationLinkedToEntity",
+  one: {
+    object: objIdentifierValidation,
+    metadata: {
+      apiName: "validations",
+      displayName: "validations",
+      pluralDisplayName: "validations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalEntityRecord,
+    metadata: {
+      apiName: "validatedEntity",
+      displayName: "validatedEntity",
+      pluralDisplayName: "validatedEntity",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "validationId",
 });
 
 export const linkCatalogEntryDescribesSource = defineLink({
@@ -348,36 +410,63 @@ export const linkCatalogEntryDescribesSource = defineLink({
   manyForeignKeyProperty: "catalogEntryId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "legalEntityCollectorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "legalEntityCollectorGovernedRecords",
+      displayName: "legalEntityCollectorGovernedRecords",
+      pluralDisplayName: "legalEntityCollectorGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalEntityRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "legalEntityCollectorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "legalEntityCollectorDomainItems",
+      displayName: "legalEntityCollectorDomainItems",
+      pluralDisplayName: "legalEntityCollectorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalEntityRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterLegalEntity = defineCreateObjectAction({
   objectType: objLegalEntityRecord,
   apiName: "register-legal-entity",
   displayName: "Register Legal Entity",
-  description: "Create or upsert a normalized legal entity record from a registry extraction.",
+  description: "Create a new legal entity record from collected registry data, applying the Itonami common schema normalization.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    canonicalName: reqStr(),
-    leiCode: reqStr(),
+    legalName: reqStr(),
     jurisdictionCode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateIdentifier = defineCreateObjectAction({
-  objectType: objIdentifierValidation,
-  apiName: "validate-identifier",
-  displayName: "Validate Identifier",
-  description: "Run a check-digit or MOD 97-10 validation on a legal entity identifier.",
-  status: "active",
-  parameterConfiguration: {
-    validationId: reqStr(),
-    identifierType: reqStr(),
-    identifierValue: reqStr(),
-    isValid: reqBool(),
+    registrationNumber: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -390,7 +479,7 @@ export const actionStartCollectionRun = defineCreateObjectAction({
   objectType: objCollectionRun,
   apiName: "start-collection-run",
   displayName: "Start Collection Run",
-  description: "Initiate a new collection run against specified registry sources.",
+  description: "Initiate a new collection run against configured registry sources for the specified jurisdictions.",
   status: "active",
   parameterConfiguration: {
     runId: reqStr(),
@@ -405,17 +494,17 @@ export const actionStartCollectionRun = defineCreateObjectAction({
   },
 });
 
-export const actionUpdateJurisdictionStatus = defineCreateObjectAction({
-  objectType: objJurisdictionStatus,
-  apiName: "update-jurisdiction-status",
-  displayName: "Update Jurisdiction Status",
-  description: "Change the support level or blocked reason for a jurisdiction.",
+export const actionSyncRegistrySource = defineCreateObjectAction({
+  objectType: objRegistrySource,
+  apiName: "sync-registry-source",
+  displayName: "Sync Registry Source",
+  description: "Trigger a synchronization of a registry source to refresh its lastSyncedAt timestamp and pull incremental data.",
   status: "active",
   parameterConfiguration: {
-    statusId: reqStr(),
+    sourceId: reqStr(),
+    sourceName: reqStr(),
     jurisdictionCode: reqStr(),
-    jurisdictionName: reqStr(),
-    supportLevel: reqStr(),
+    accessMethod: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -424,17 +513,55 @@ export const actionUpdateJurisdictionStatus = defineCreateObjectAction({
   },
 });
 
-export const actionSyncRegistrySource = defineCreateObjectAction({
-  objectType: objRegistrySource,
-  apiName: "sync-registry-source",
-  displayName: "Sync Registry Source",
-  description: "Trigger a data synchronization for a registry source and update lastSyncedAt.",
+export const actionUpdateJurisdictionStatus = defineCreateObjectAction({
+  objectType: objJurisdictionStatus,
+  apiName: "update-jurisdiction-status",
+  displayName: "Update Jurisdiction Status",
+  description: "Update the accessibility status of a jurisdiction's public registry, including block/unblock decisions.",
   status: "active",
   parameterConfiguration: {
-    sourceId: reqStr(),
+    jurisdictionCode: reqStr(),
+    jurisdictionName: reqStr(),
+    status: reqStr(),
+    blockedReason: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateIdentifier = defineCreateObjectAction({
+  objectType: objIdentifierValidation,
+  apiName: "validate-identifier",
+  displayName: "Validate Identifier",
+  description: "Run checksum or format validation on a legal entity identifier (corporate number, LEI, VAT) and record the result.",
+  status: "active",
+  parameterConfiguration: {
+    validationId: reqStr(),
+    identifierType: reqStr(),
+    identifierValue: reqStr(),
+    isValid: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDocumentSourceCatalog = defineCreateObjectAction({
+  objectType: objSourceCatalogEntry,
+  apiName: "document-source-catalog",
+  displayName: "Document Source Catalog",
+  description: "Create or update a catalog entry documenting a data source's terms, constraints, and collection feasibility.",
+  status: "active",
+  parameterConfiguration: {
+    catalogEntryId: reqStr(),
     sourceName: reqStr(),
     jurisdictionCode: reqStr(),
-    accessMethod: reqStr(),
+    accessUrl: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

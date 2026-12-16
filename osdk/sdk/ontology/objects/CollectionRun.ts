@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RegistrySource } from './RegistrySource.js';
+import type { LegalEntityRecord } from './LegalEntityRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,13 +17,16 @@ import type {
 
 export namespace CollectionRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'recordsCollected'
     | 'recordsRejected'
+    | 'repositoryAnchorId'
     | 'runId'
     | 'startedAt'
     | 'status'
@@ -32,10 +35,16 @@ export namespace CollectionRun {
     | 'validationDigest';
 
   export interface Links {
-    readonly targetedSources: RegistrySource.ObjectSet;
+    readonly collectedRecords: LegalEntityRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,6 +78,12 @@ export namespace CollectionRun {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RecordsCollected'
      */
     readonly recordsCollected: $PropType['integer'] | undefined;
@@ -78,6 +93,12 @@ export namespace CollectionRun {
      *   display name: 'RecordsRejected'
      */
     readonly recordsRejected: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface CollectionRun extends $ObjectTypeDefinition {
     strictProps: CollectionRun.StrictProps;
     requiredProps: 'runId';
     apiName: 'CollectionRun';
-    description: 'A single execution of the legal entity collector pipeline against one or more registry sources.';
+    description: 'A single execution of the legal entity collection pipeline against one or more registry sources.';
     displayName: 'Collection Run';
     icon: {
       type: 'blueprint';
@@ -153,18 +174,24 @@ export interface CollectionRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetedSources: $ObjectMetadata.Link<RegistrySource, true>;
+      collectedRecords: $ObjectMetadata.Link<LegalEntityRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'runId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,6 +225,12 @@ export interface CollectionRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RecordsCollected'
        */
       recordsCollected: $PropertyDef<'integer', 'nullable', 'single'>;
@@ -207,6 +240,12 @@ export interface CollectionRun extends $ObjectTypeDefinition {
        *   display name: 'RecordsRejected'
        */
       recordsRejected: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

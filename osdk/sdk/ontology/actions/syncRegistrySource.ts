@@ -17,8 +17,8 @@ export namespace syncRegistrySource {
       nullable: false;
       type: 'string';
     };
-    blockedReason: {
-      displayName: 'BlockedReason';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -71,8 +71,20 @@ export namespace syncRegistrySource {
       nullable: true;
       type: 'string';
     };
-    runId: {
-      displayName: 'RunId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rateLimitPerMinute: {
+      displayName: 'RateLimitPerMinute';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -104,12 +116,12 @@ export namespace syncRegistrySource {
   };
 
   /**
-   * Trigger a data synchronization for a registry source and update lastSyncedAt.
+   * Trigger a synchronization of a registry source to refresh its lastSyncedAt timestamp and pull incremental data.
    */
   export interface Params {
     readonly accessMethod: ActionParam.PrimitiveType<'string'>;
 
-    readonly blockedReason?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly catalogEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -127,7 +139,11 @@ export namespace syncRegistrySource {
 
     readonly licenseType?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rateLimitPerMinute?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceId: ActionParam.PrimitiveType<'string'>;
 
@@ -141,7 +157,7 @@ export namespace syncRegistrySource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a data synchronization for a registry source and update lastSyncedAt.
+     * Trigger a synchronization of a registry source to refresh its lastSyncedAt timestamp and pull incremental data.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncRegistrySource.Params,
@@ -156,14 +172,14 @@ export namespace syncRegistrySource {
 }
 
 /**
- * Trigger a data synchronization for a registry source and update lastSyncedAt.
+ * Trigger a synchronization of a registry source to refresh its lastSyncedAt timestamp and pull incremental data.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} accessMethod
- * @param {ActionParam.PrimitiveType<"string">} [blockedReason]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} [catalogEntryId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -172,7 +188,9 @@ export namespace syncRegistrySource {
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
  * @param {ActionParam.PrimitiveType<"string">} [licenseType]
- * @param {ActionParam.PrimitiveType<"string">} [runId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [rateLimitPerMinute]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceId
  * @param {ActionParam.PrimitiveType<"string">} sourceName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -181,7 +199,7 @@ export namespace syncRegistrySource {
 export interface syncRegistrySource extends ActionDefinition<syncRegistrySource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncRegistrySource';
-    description: 'Trigger a data synchronization for a registry source and update lastSyncedAt.';
+    description: 'Trigger a synchronization of a registry source to refresh its lastSyncedAt timestamp and pull incremental data.';
     displayName: 'Sync Registry Source';
     modifiedEntities: {
       RegistrySource: {
