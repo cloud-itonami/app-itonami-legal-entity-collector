@@ -1,0 +1,60 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-legal-entity-collector
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.legalentitycollector.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-legal-entity-collector")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 8)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 1135)
+    (:md/sha256 "873f7d6c255f189a1010b3ed569a0e649eed792008c2d12f29da6a402691910e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 3186)
+    (:md/sha256 "f899423ee5bbe281465ef30212d5d5c6b6f2faf40b8fcf061e4bf82816e98470"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/adr/20261123-nz-bulkdata-usage-constraints.md")
+    (:md/role :adr)
+    (:md/bytes 12366)
+    (:md/sha256 "36938767c3d57c6396d82cb1f91f78af3a63cd33aa20b58ed7827c4a4f355c06"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/sources/blocked-6-jurisdictions-20261123.md")
+    (:md/role :doc)
+    (:md/bytes 4570)
+    (:md/sha256 "6333d72da5fbd759b895f78d089134eba274dd0ed4baa2806c7533eb1c13d4db"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/sources/blocked-summary-20261123.md")
+    (:md/role :doc)
+    (:md/bytes 20921)
+    (:md/sha256 "bdb37664270c18f47a6a34d77b4ab28ec2718ce4e8e5ca79dd8457b7e37f08f3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/sources/br-cnpj-terms-20261124.md")
+    (:md/role :doc)
+    (:md/bytes 20588)
+    (:md/sha256 "84aa5b3c1441ed91b17bb13adcc5a998cdd6017b1f252855ef715330812f05f7"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/sources/jurisdiction-status-20261123.md")
+    (:md/role :doc)
+    (:md/bytes 8234)
+    (:md/sha256 "80a629290ea863e112555833c97d76770ebd737ade676b108970de62a3fd3609"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "hermes/profiles/legal-entity-collector/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 1681)
+    (:md/sha256 "845461de9908eae9a22b3030ea40eb3424b61532b3452cd145eb732fb6962ecb"))
+
+)

@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { LegalEntityRecord } from './LegalEntityRecord.js';
-import type { CollectionRun } from './CollectionRun.js';
 import type { JurisdictionStatus } from './JurisdictionStatus.js';
 import type { SourceCatalogEntry } from './SourceCatalogEntry.js';
 import type {
@@ -21,7 +20,7 @@ import type {
 export namespace RegistrySource {
   export type PropertyKeys =
     | 'accessMethod'
-    | 'blockedReason'
+    | 'canonicalTargetId'
     | 'catalogEntryId'
     | 'createdAt'
     | 'egressPermitted'
@@ -30,7 +29,9 @@ export namespace RegistrySource {
     | 'isActive'
     | 'jurisdictionCode'
     | 'licenseType'
-    | 'runId'
+    | 'ontologyVerificationState'
+    | 'rateLimitPerMinute'
+    | 'repositoryAnchorId'
     | 'sourceId'
     | 'sourceName'
     | 'updatedAt'
@@ -38,9 +39,8 @@ export namespace RegistrySource {
 
   export interface Links {
     readonly catalogEntries: $SingleLinkAccessor<SourceCatalogEntry>;
-    readonly collectedRecords: LegalEntityRecord.ObjectSet;
-    readonly jurisdictionStatuses: JurisdictionStatus.ObjectSet;
-    readonly targetingRun: $SingleLinkAccessor<CollectionRun>;
+    readonly governingJurisdiction: $SingleLinkAccessor<JurisdictionStatus>;
+    readonly producedRecords: LegalEntityRecord.ObjectSet;
   }
 
   export interface Props {
@@ -53,9 +53,9 @@ export namespace RegistrySource {
     /**
      *   property status: active
      *
-     *   display name: 'BlockedReason'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly blockedReason: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,9 +107,21 @@ export namespace RegistrySource {
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RateLimitPerMinute'
+     */
+    readonly rateLimitPerMinute: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -164,7 +176,7 @@ export interface RegistrySource extends $ObjectTypeDefinition {
     strictProps: RegistrySource.StrictProps;
     requiredProps: 'sourceId';
     apiName: 'RegistrySource';
-    description: 'A public corporate registry or data feed used as a collection source, tracked in sources/catalog.edn.';
+    description: 'A public registry source configured for legal entity data collection.';
     displayName: 'Registry Source';
     icon: {
       type: 'blueprint';
@@ -173,16 +185,15 @@ export interface RegistrySource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       catalogEntries: $ObjectMetadata.Link<SourceCatalogEntry, false>;
-      collectedRecords: $ObjectMetadata.Link<LegalEntityRecord, true>;
-      jurisdictionStatuses: $ObjectMetadata.Link<JurisdictionStatus, true>;
-      targetingRun: $ObjectMetadata.Link<CollectionRun, false>;
+      governingJurisdiction: $ObjectMetadata.Link<JurisdictionStatus, false>;
+      producedRecords: $ObjectMetadata.Link<LegalEntityRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'sourceId';
@@ -197,9 +208,9 @@ export interface RegistrySource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BlockedReason'
+       *   display name: 'CanonicalTargetId'
        */
-      blockedReason: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -251,9 +262,21 @@ export interface RegistrySource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'OntologyVerificationState'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RateLimitPerMinute'
+       */
+      rateLimitPerMinute: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

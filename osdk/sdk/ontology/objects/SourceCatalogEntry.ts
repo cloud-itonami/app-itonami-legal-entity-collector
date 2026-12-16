@@ -17,16 +17,20 @@ import type {
 
 export namespace SourceCatalogEntry {
   export type PropertyKeys =
+    | 'accessUrl'
+    | 'blockReason'
+    | 'canonicalTargetId'
     | 'catalogEntryId'
     | 'createdAt'
-    | 'dataFormat'
     | 'egressPermitted'
-    | 'exclusionRules'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastUpdated'
-    | 'rateLimitPerMinute'
-    | 'sourceId'
+    | 'isBlocked'
+    | 'jurisdictionCode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceName'
+    | 'termsSummary'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -35,6 +39,24 @@ export namespace SourceCatalogEntry {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AccessUrl'
+     */
+    readonly accessUrl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BlockReason'
+     */
+    readonly blockReason: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,21 +72,9 @@ export namespace SourceCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'DataFormat'
-     */
-    readonly dataFormat: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ExclusionRules'
-     */
-    readonly exclusionRules: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +90,39 @@ export namespace SourceCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'IsBlocked'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly isBlocked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RateLimitPerMinute'
+     *   display name: 'JurisdictionCode'
      */
-    readonly rateLimitPerMinute: $PropType['integer'] | undefined;
+    readonly jurisdictionCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceName'
+     */
+    readonly sourceName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TermsSummary'
+     */
+    readonly termsSummary: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
     strictProps: SourceCatalogEntry.StrictProps;
     requiredProps: 'catalogEntryId';
     apiName: 'SourceCatalogEntry';
-    description: 'An entry in the sources/catalog.edn file describing a registry source and its collection constraints.';
+    description: 'A catalog entry documenting a data source including its terms, constraints, and collection feasibility.';
     displayName: 'Source Catalog Entry';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       describedSources: $ObjectMetadata.Link<RegistrySource, true>;
@@ -158,6 +186,24 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
     primaryKeyApiName: 'catalogEntryId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AccessUrl'
+       */
+      accessUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BlockReason'
+       */
+      blockReason: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,21 +219,9 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DataFormat'
-       */
-      dataFormat: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ExclusionRules'
-       */
-      exclusionRules: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +237,39 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'IsBlocked'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isBlocked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RateLimitPerMinute'
+       *   display name: 'JurisdictionCode'
        */
-      rateLimitPerMinute: $PropertyDef<'integer', 'nullable', 'single'>;
+      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceId'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceName'
+       */
+      sourceName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TermsSummary'
+       */
+      termsSummary: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

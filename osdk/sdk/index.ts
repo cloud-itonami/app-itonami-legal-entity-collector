@@ -1,4 +1,5 @@
 export {
+  documentSourceCatalog,
   registerLegalEntity,
   startCollectionRun,
   syncRegistrySource,
@@ -12,9 +13,11 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   CollectionRun,
+  RepositoryAnchor,
   IdentifierValidation,
   JurisdictionStatus,
   LegalEntityRecord,
+  SekaiShushuDomain,
   RegistrySource,
   SourceCatalogEntry,
 } from './ontology/objects.js';

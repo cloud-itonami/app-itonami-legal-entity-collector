@@ -14,6 +14,12 @@ export namespace updateJurisdictionStatus {
     blockedReason: {
       displayName: 'BlockedReason';
       multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
       nullable: true;
       type: 'string';
     };
@@ -22,6 +28,12 @@ export namespace updateJurisdictionStatus {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    dataVolumeEstimate: {
+      displayName: 'DataVolumeEstimate';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,12 +53,6 @@ export namespace updateJurisdictionStatus {
       nullable: false;
       type: 'string';
     };
-    hasIndividualExclusion: {
-      displayName: 'HasIndividualExclusion';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     jurisdictionCode: {
       displayName: 'JurisdictionCode';
       multiplicity: false;
@@ -59,26 +65,26 @@ export namespace updateJurisdictionStatus {
       nullable: false;
       type: 'string';
     };
-    reviewedAt: {
-      displayName: 'ReviewedAt';
+    lastVerifiedAt: {
+      displayName: 'LastVerifiedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    sourceId: {
-      displayName: 'SourceId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    statusId: {
-      displayName: 'StatusId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    supportLevel: {
-      displayName: 'SupportLevel';
+    status: {
+      displayName: 'Status';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -98,12 +104,16 @@ export namespace updateJurisdictionStatus {
   };
 
   /**
-   * Change the support level or blocked reason for a jurisdiction.
+   * Update the accessibility status of a jurisdiction's public registry, including block/unblock decisions.
    */
   export interface Params {
-    readonly blockedReason?: ActionParam.PrimitiveType<'string'> | null;
+    readonly blockedReason: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly dataVolumeEstimate?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -111,19 +121,17 @@ export namespace updateJurisdictionStatus {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasIndividualExclusion?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
 
     readonly jurisdictionName: ActionParam.PrimitiveType<'string'>;
 
-    readonly reviewedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sourceId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly statusId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly supportLevel: ActionParam.PrimitiveType<'string'>;
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +141,7 @@ export namespace updateJurisdictionStatus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Change the support level or blocked reason for a jurisdiction.
+     * Update the accessibility status of a jurisdiction's public registry, including block/unblock decisions.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateJurisdictionStatus.Params,
@@ -148,31 +156,32 @@ export namespace updateJurisdictionStatus {
 }
 
 /**
- * Change the support level or blocked reason for a jurisdiction.
+ * Update the accessibility status of a jurisdiction's public registry, including block/unblock decisions.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [blockedReason]
+ * @param {ActionParam.PrimitiveType<"string">} blockedReason
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} [dataVolumeEstimate]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [hasIndividualExclusion]
  * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
  * @param {ActionParam.PrimitiveType<"string">} jurisdictionName
- * @param {ActionParam.PrimitiveType<"timestamp">} [reviewedAt]
- * @param {ActionParam.PrimitiveType<"string">} [sourceId]
- * @param {ActionParam.PrimitiveType<"string">} statusId
- * @param {ActionParam.PrimitiveType<"string">} supportLevel
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateJurisdictionStatus extends ActionDefinition<updateJurisdictionStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateJurisdictionStatus';
-    description: 'Change the support level or blocked reason for a jurisdiction.';
+    description: "Update the accessibility status of a jurisdiction's public registry, including block/unblock decisions.";
     displayName: 'Update Jurisdiction Status';
     modifiedEntities: {
       JurisdictionStatus: {
