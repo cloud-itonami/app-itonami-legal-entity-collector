@@ -228,7 +228,7 @@
   (testing "空の map を normalize すると problems が拒否される"
     (let [r (ee/normalize {})]
       (is (string? (:reject r)) "空行は problems として検出される")
-      (is (str/includes? (:reject r) "entity"))))
+      (is (str/includes? (:reject r) "ettevotja_oiguslik_vorm"))))
   (testing "見出しだけでは記録も拒否も生まない"
     (let [res (collect/collect catalog :ee-ariregister [ee-header])]
       (is (= [] (:records res)))
@@ -237,7 +237,7 @@
     (let [res (collect/collect catalog :ee-ariregister [ee-header ""])]
       (is (= [] (:records res)))
       (is (= 1 (count (:rejected res))))
-      (is (str/includes? (:reject (first (:rejected res))) "entity")))))
+      (is (str/includes? (:reject (first (:rejected res))) "ettevotja_oiguslik_vorm")))))
 
 (deftest ee-column-mismatch
   "17 列でない行は列数不足として拒否される。"

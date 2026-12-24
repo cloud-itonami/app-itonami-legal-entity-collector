@@ -11,6 +11,7 @@
             [itonami.legal-entity.fr-sirene :as fr-sirene]
             [itonami.legal-entity.gb-companies-house :as gb-ch]
             [itonami.legal-entity.gleif :as gleif]
+            [itonami.legal-entity.ids :as ids]
             [itonami.legal-entity.jp-nta :as jp-nta]
             [itonami.legal-entity.no-brreg :as no-brreg]
             [itonami.legal-entity.us-sec-edgar :as us-sec-edgar]))
@@ -35,14 +36,15 @@
 
 (defn collect
   "catalog はソースカタログ（sources/catalog.edn）、inputs は取得済みの入力の列。
-  未知・未実装・利用条件未確認のソースは処理せず {:error ...} を返す。"
+  未知・未実装・利用条件未確認のソースは処理せず {:error ...} を返す。利用条件は、確認した日付
+  （実在する YYYY-MM-DD）が :terms-verified-on にあるときだけ確認済みとみなす。"
   [catalog source-id inputs]
   (let [entry (first (filter #(= source-id (:id %)) catalog))
         {:keys [input parse]} (parsers source-id)]
     (cond
       (nil? entry) {:source source-id :error "カタログにないソース"}
       (not= :implemented (:status entry)) {:source source-id :error "未実装のソース"}
-      (nil? (:terms-verified-on entry)) {:source source-id :error "利用条件が未確認のソース"}
+      (not (ids/iso-date? (:terms-verified-on entry))) {:source source-id :error "利用条件が未確認のソース"}
       (nil? parse) {:source source-id :error "parser がない"}
       :else
       (let [items (cond (= :csv-with-header input) (csv/rows inputs)

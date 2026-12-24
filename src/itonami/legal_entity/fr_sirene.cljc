@@ -6,7 +6,9 @@
 
   個人の情報を取り込まないため、次の行は除外する。
   - categorieJuridiqueUniteLegale が 1 で始まる（personne physique、個人事業主）
+  - 個人の氏名の列（nomUniteLegale・nomUsageUniteLegale・prenom1UniteLegale）に値がある
   - statutDiffusionUniteLegale が P（本人の申し出による部分公開）
+  categorieJuridiqueUniteLegale がない行は、個人かどうか判定できないため拒否する。
   住所は StockEtablissement 側にあるため、この parser では載せない。"
   (:require [clojure.string :as str]
             [itonami.legal-entity.schema :as schema]))
@@ -23,8 +25,11 @@
           cj (blank->nil (get m "categorieJuridiqueUniteLegale"))
           etat (blank->nil (get m "etatAdministratifUniteLegale"))]
       (cond
-        (and cj (str/starts-with? cj "1")) {:skip "personne physique（個人事業主）"}
+        (or (and cj (str/starts-with? cj "1"))
+            (some #(blank->nil (get m %)) ["nomUniteLegale" "nomUsageUniteLegale" "prenom1UniteLegale"]))
+        {:skip "personne physique（個人事業主）"}
         (= "P" (blank->nil (get m "statutDiffusionUniteLegale"))) {:skip "diffusion partielle（部分公開）"}
+        (nil? cj) {:reject "categorieJuridiqueUniteLegale がない（個人かどうか判定できない）"}
         :else
         (let [r (cond-> {:entity/id (str "fr-sirene:" siren)
                          :entity/jurisdiction "FR"
