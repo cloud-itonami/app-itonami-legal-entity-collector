@@ -6,6 +6,7 @@
             [itonami.legal-entity.br-cnpj :as br-cnpj]
             [itonami.legal-entity.collect :as collect]
             [itonami.legal-entity.ids :as ids]
+            [itonami.legal-entity.il-rasham :as il-rasham]
             [itonami.legal-entity.schema :as schema]))
 
 (def catalog (edn/read-string (slurp "sources/catalog.edn")))
@@ -144,13 +145,57 @@
       (is (not (str/includes? (pr-str (:records res)) "DOE"))))
     (is (= [4 5] (map :index (:rejected res))))))
 
+;; --- IL -------------------------------------------------------------------
+
+(def il-header ["_id" "מספר חברה" "שם חברה" "שם באנגלית" "סוג תאגיד" "סטטוס חברה" "תאור חברה" "תאריך התאגדות"
+                "שם עיר" "שם רחוב" "מספר בית" "מיקוד" "מדינה" "אצל"])
+
+(defn- csv-line [fields] (str/join "," (map #(str "\"" (str/replace % "\"" "\"\"") "\"") fields)))
+
+(def il-lines
+  (map csv-line
+       [il-header
+        ["1" "999999901" "חברה בדויה א" "FICTIONAL A LTD" "חברה פרטית" "פעילה" "" "05/03/2020" "עיר בדויה" "רחוב בדוי" "7" "9999999" "ישראל" "FIKTIVPERSON"]
+        ["2" "999999902" "חברה בדויה ב" "" "חברה פרטית" "בפרוק ע\"י בימ\"ש" "" "" "" "" "" "" "" ""]
+        ["3" "999999903" "חברה בדויה ג" "" "חברה פרטית" "מחוקה" "" "2001-02-03" "עיר" "" "" "" "ארץ בדויה" ""]
+        ["4" "999999904" "חברה בדויה ד" "" "חברה פרטית" "מצב חדש" "" "" "" "" "" "" "" ""]
+        ["5" "99999990" "מספר קצר" "" "חברה פרטית" "פעילה" "" "" "" "" "" "" "" ""]
+        ["6" "999999906" "תאריך שבור" "" "חברה פרטית" "פעילה" "" "31/02/2020" "" "" "" "" "" ""]
+        ["7" "999999907" "" "" "חברה פרטית" "פעילה" "" "" "" "" "" "" "" ""]
+        ["8" "999999908" "בלי סוג" "" "" "פעילה" "" "" "" "" "" "" "" ""]
+        ["9" "999999909" "FIKTIVPERSON" "" "עוסק מורשה" "פעילה" "" "" "" "" "" "" "" ""]]))
+
+(deftest il-rasham
+  (let [res (collect/collect catalog :il-rasham il-lines)
+        [a b c d] (:records res)]
+    (is (= 4 (count (:records res))))
+    (is (every? schema/valid? (:records res)))
+    (is (= {:entity/id "il-rasham:999999901" :entity/name-en "FICTIONAL A LTD" :entity/status :active
+            :entity/registered-on "2020-03-05"
+            :entity/address {:country "IL" :street "רחוב בדוי 7" :locality "עיר בדויה" :postal-code "9999999"}}
+           (select-keys a [:entity/id :entity/name-en :entity/status :entity/registered-on :entity/address])))
+    (is (= [:inactive "בפרוק ע\"י בימ\"ש"] [(:entity/status b) (:entity/status-detail b)]))
+    (is (= [:closed "2001-02-03" nil] [(:entity/status c) (:entity/registered-on c) (:entity/address c)])
+        "国が違う住所は IL と書かない")
+    (is (= [:unknown "מצב חדש"] [(:entity/status d) (:entity/status-detail d)]) "一覧にない状態は推定しない")
+    (is (= [4 5 6 7] (map :index (:rejected res))) "番号の桁数・日付・名前・種類")
+    (is (= [8] (map :index (:skipped res))))
+    (is (not (str/includes? (pr-str res) "FIKTIVPERSON")) "気付と個人事業の名前は出力に現れない")
+    (is (str/includes? (get-in a [:source :attribution]) "Israeli Corporations Authority") "出典の表示")))
+
+(deftest il-status-words
+  (testing "データセットの説明文にある 11 の状態がすべて読める"
+    (is (= 11 (count il-rasham/statuses)))
+    (is (every? schema/statuses (vals il-rasham/statuses)))))
+
 ;; --- 止めたソース ------------------------------------------------------------
 
 (deftest blocked-sources
-  (doseq [id [:br-cnpj :nz-nzbn :za-cipc :il-rasham]]
+  (doseq [id [:br-cnpj :nz-nzbn :za-cipc]]
     (let [e (first (filter #(= id (:id %)) catalog))]
       (is (= :planned (:status e)))
       (is (string? (:blocked-reason e)) (str id " に止めた理由がない"))
+      (is (re-find #"2026-12-25.*https://" (:blocked-reason e)) (str id " の理由に確認日と URL がない"))
       (is (= "未実装のソース" (:error (collect/collect catalog id [])))))))
 
 ;; --- BR CNPJ ----------------------------------------------------------------

@@ -33,6 +33,7 @@
         br {:cnpj-base "99900007" :razao-social person :natureza-juridica "2062"}
         gb {"CompanyNumber" "ZZ999999" "CompanyName" "FICTIONAL LTD" "CompanyStatus" "Active"}
         ca {"Corporation number" "9990001" "Corporate name - form 1" "FICTIONAL INC." "Status" "Active"}
+        il {"מספר חברה" "999999999" "שם חברה" "חברה בדויה" "סוג תאגיד" "חברה פרטית" "סטטוס חברה" "פעילה"}
         jp {:corporate-number "8990000000001" :process "01" :name "架空商事株式会社" :kind "301" :hihyoji "0"
             :update-date "2026-11-02" :latest "1"}]
     {:gleif {:company gleif
@@ -68,6 +69,10 @@
                :extra {:nome-socio person :cpf person :telefone person :email person :razao-social "FICTICIA LTDA"}}
      ;; 会社だけの登記。個人の行はないので、役員などの列が混ざってもレコードに出ないことを確かめる。
      :gb-companies-house {:company gb :extra {"OfficerName" person "PSC.Name" person}}
+     :il-rasham {:company il
+                 :skip (with-form il ["סוג תאגיד"] ["עוסק מורשה" "שותפות כללית"])
+                 :undecidable (with-form il ["סוג תאגיד"] [nil "" " "])
+                 :extra {"אצל" person "תאור חברה" person "מטרת החברה" person}}
      :ca-ised {:company ca :extra {"Director name" person "Minimum number of directors" person}}
      ;; 法人番号は個人に付かない。個人番号（12 桁）は法人番号として通らない。
      :jp-nta {:company jp :undecidable [(assoc jp :corporate-number "999000000001")

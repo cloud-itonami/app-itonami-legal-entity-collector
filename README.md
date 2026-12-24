@@ -17,7 +17,8 @@
 | チェコ ARES（REST API、運用条件 500件/分上限） | 実装・架空データでテスト済み。個人事業主は取り込まない |
 | デンマーク・ベルギー・スイス・オランダ | 受け付けない。確認できなかった理由は `sources/catalog.edn` の `:blocked-reason` |
 | 米国 SEC EDGAR・カナダ Corporations Canada・オーストラリア ABR（AWAI-3225） | 実装・架空データでテスト済み。個人の filer・個人事業主・信託は取り込まない。ABR の XML から map への変換は未実装 |
-| ブラジル・ニュージーランド・南アフリカ・イスラエル | 受け付けない。確認できなかった理由は `sources/catalog.edn` の `:blocked-reason` |
+| イスラエル 会社登記官（AWAI-3376） | 実装・架空データでテスト済み。実データでは未確認。気付の列（個人名が入りうる）は読まない |
+| ブラジル・ニュージーランド・南アフリカ | 受け付けない。止めた理由（2026-12-25 再確認）は `sources/catalog.edn` の `:blocked-reason` |
 | 取得（ダウンロード） | 未実装。parser は取得済みの入力を受け取るだけ |
 | profile `hermes/profiles/legal-entity-collector/` | 定義のみ。runtime での実行は未検証。cron 無効 |
 
