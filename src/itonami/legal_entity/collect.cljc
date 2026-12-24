@@ -12,6 +12,7 @@
             [itonami.legal-entity.gb-companies-house :as gb-ch]
             [itonami.legal-entity.gleif :as gleif]
             [itonami.legal-entity.ids :as ids]
+            [itonami.legal-entity.il-rasham :as il-rasham]
             [itonami.legal-entity.jp-nta :as jp-nta]
             [itonami.legal-entity.no-brreg :as no-brreg]
             [itonami.legal-entity.us-sec-edgar :as us-sec-edgar]))
@@ -30,6 +31,7 @@
    :ca-ised {:input :csv-with-header :parse ca-ised/normalize}
    :au-abr {:input :maps :parse au-abr/normalize}
    :ee-ariregister {:input :csv-semicolon :parse ee-ariregister/normalize}
+   :il-rasham {:input :csv-with-header :parse il-rasham/normalize}
    :cz-ares {:input :maps :parse cz-ares/normalize}
    ;; :br-cnpj は :planned のまま（catalog の :status が :implemented でないため collect は error を返す）
    :br-cnpj {:input :lines :parse br-cnpj/parse-line}})
