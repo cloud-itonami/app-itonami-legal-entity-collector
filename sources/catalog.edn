@@ -49,7 +49,8 @@
   :notes "enheter の全件 JSON（毎晩更新）。enkeltpersonforetak（ENK）は取り込まない。役割（roller）は扱わない。Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"
   :status :implemented :parser itonami.legal-entity.no-brreg}
  {:id :dk-cvr :jurisdiction "DK" :registry "CVR" :status :planned :terms-verified-on nil
-  :blocked-reason "Erhvervsstyrelsen の現行の利用条件を一次資料で確認できなかった。非公式の写しには機械的・体系的な収集を禁じる条項がある。system-til-system の利用条件と reklamebeskyttelse の扱いを確認するまで受け付けない。Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"}
+  :decision :not-accepted
+  :blocked-reason "受け付けない（確定）。利用条件（Vilkår v4、2015-03-10）は無償・商用可・出典表示だが、データは system-til-system の申請（書類、約 3 週）と Basic 認証の後でしか取れず、reklamebeskyttelse（広告保護）と personkreds（個人の参加者）を除く欄はログイン後の文書でしか確かめられない。申請しない（owner 方針 2026-11-23：資格情報の要らないものから着手）。一次資料の確認は 2026-11-23、https://datacvr.virk.dk/artikel/system-til-system-adgang-til-cvr-data 。2026-12-25 は 403 で読めなかった。考え直す条件：owner が申請すると決めたとき。 Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"}
  {:id :fi-prh :jurisdiction "FI" :registry "PRH YTJ open data"
   :access :bulk-json :key-required? false :license "CC BY 4.0"
   :attribution "出典：PRH YTJ（CC BY 4.0 の出所表示）"
@@ -71,7 +72,8 @@
   :notes "個人事業主（Füüsilisest isikust ettevõtja）は取り込まない。区切りは ; で BOM 付き。lihtandmed は R/L/N のみ（削除済みなし）。日報スナップショットのため :spec-sha256 は 2026-11-23 の版を示す。Legal: 個人データはライセンスと別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"
   :status :implemented :parser itonami.legal-entity.ee-ariregister}
  {:id :be-kbo :jurisdiction "BE" :registry "KBO/BCE" :status :planned :terms-verified-on nil
-  :blocked-reason "KBO Open Data はダウンロードに登録と利用条件への同意が要り、商用の再利用は有償（年 30,000 EUR とする情報あり、二次情報）。公式の利用条件の本文を確認するまで受け付けない。Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"}
+  :decision :not-accepted
+  :blocked-reason "受け付けない（確定）。KBO Open Data は無償（Art. 7）で、「年 30,000 EUR」は一次資料にない。止める理由は費用ではなく契約：登録とライセンスへの同意が要り、用途は登録時の申告に限られ（Art. 2.3）、データを変えず原形を保つこと（Art. 2.7）、譲渡・下請けの禁止（Art. 11）を求める。共通スキーマへの変換はこの条件と合わない。同意しない（owner 判断 2026-11-23：保留）。一次資料の確認は 2026-11-23、https://economie.fgov.be/nl/themas/ondernemingen/kruispuntbank-van/diensten-voor-iedereen/hergebruik-van-publieke/kruispuntbank-van-0 。2026-12-25 は人かどうかの確認が出て、自動では読めなかった。考え直す条件：owner がライセンスに同意すると決めたとき。 Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"}
  {:id :cz-ares :jurisdiction "CZ" :registry "ARES"
   :access :api :key-required? false
   :license "財務省（MFČR）の ARES Web サービスで公開されるデータ。サービスの利用条件（Podmínky provozu IS ARES）を守れば誰でも利用できる。CC 等のライセンス表記はない（2026-11-23 確認）"
@@ -90,10 +92,12 @@
   :status :implemented :parser itonami.legal-entity.cz-ares}
  {:id :ch-zefix :jurisdiction "CH" :registry "Zefix" :status :planned :terms-verified-on nil
   :attribution "出典として Zefix / OGD を表示する（OGD の出典表示）。Basic 認証の情報は repo に書かない"
-  :blocked-reason "opendata.swiss には Zefix の一部しかなく、Zefix REST API の利用条件を一次資料で確認できなかった。Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"}
+  :decision :not-accepted
+  :blocked-reason "受け付けない（確定）。利用条件は問題ない：2026-12-25 に https://www.zefix.admin.ch/ZefixPublicREST/v3/api-docs （版 2.7.2.4）で「OGD Open use. Must provide the source.」を確認した。止める理由は認証：同じ文書の securitySchemes が Basic 認証（Zefix-Credentials）を求め、発行には申請が要る。全件の取得もない。申請しない（owner 方針 2026-11-23：資格情報の要らないものから着手）。考え直す条件：owner が申請し、鍵を repo の外に置くと決めたとき。 Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"}
  {:id :nl-kvk :jurisdiction "NL" :registry "KVK" :status :planned :terms-verified-on nil
   :license-candidate "Open Dataset Basis Bedrijfsgegevens は CC BY 4.0（developers.kvk.nl、2026-11-18 確認）"
-  :blocked-reason "無償のオープンデータは BV・NV の属性だけで、会社名と KVK 番号を含まない（共通スキーマの名称を満たせない）。名称を含む API は有償。Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"}
+  :decision :not-accepted
+  :blocked-reason "受け付けない（確定）。無償のデータ（CC BY 4.0）は会社名と KVK 番号を含まず、共通スキーマの名称を満たせない：2026-12-25 に https://developers.kvk.nl/documentation/open-dataset-basis-bedrijfsgegevens-api で「does not contain all data fields … This applies to the name of the company and the KVK number」を確認した。名称を含む API は有償：同じ日に https://developers.kvk.nl/pricing で月 6.40 EUR と 1 照会 0.02 EUR を確認した。契約しない（owner 判断 2026-11-23：保留）。考え直す条件：owner が有償の契約を決めたとき。 Legal: 個人データ（役員・個人事業者・住所）はライセンスとは別判断。初期スコープは法人の基本情報に限定し、役員名・個人事業主は初期スコープに入れない。"}
  {:id :us-sec-edgar :jurisdiction "US" :registry "SEC EDGAR"
   :access :bulk-json :key-required? false
   :license "SEC.gov の情報は公開情報で、SEC の許可なく複製・再配布できる。出典として SEC を示す。SEC の印章・ロゴ・EDGAR の商標は使わない（SEC.gov「Privacy and Security Policy」）"

@@ -501,3 +501,14 @@
   (is (= [] (csv/rows ["a,b"])))
   (testing "; 区切りと BOM"
     (is (= [{"a" "1" "b" "2"}] (csv/rows [(str (char 0xFEFF) "a;b") "1;2"] \;)))))
+
+;; --- 受け付けないと決めたソース（AWAI-3326） ----------------------------------
+
+(deftest not-accepted-sources
+  (doseq [id [:dk-cvr :be-kbo :ch-zefix :nl-kvk]]
+    (let [e (first (filter #(= id (:id %)) catalog))]
+      (is (= :planned (:status e)))
+      (is (= :not-accepted (:decision e)) (str id " の決定がない"))
+      (is (re-find #"(?s)確定.*https://.*2026-12-25.*考え直す条件：owner|(?s)確定.*2026-12-25.*https://.*考え直す条件：owner" (:blocked-reason e))
+          (str id " に理由・URL・確認日・考え直す条件がそろっていない"))
+      (is (= "未実装のソース" (:error (collect/collect catalog id [])))))))

@@ -48,8 +48,8 @@
   (instance :gov/DocumentationArtifact :md/doc-7
     (:md/path "docs/sources/jurisdiction-status-20261123.md")
     (:md/role :doc)
-    (:md/bytes 8234)
-    (:md/sha256 "80a629290ea863e112555833c97d76770ebd737ade676b108970de62a3fd3609"))
+    (:md/bytes 8651)
+    (:md/sha256 "48ae4fc817ad2c435da23d4ca8ef05f98dfbf0090bfed09eeaec1a38777c4f5b"))
 
   (instance :gov/DocumentationArtifact :md/doc-8
     (:md/path "hermes/profiles/legal-entity-collector/SOUL.md")
