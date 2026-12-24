@@ -49,6 +49,7 @@
                             :entity {:legalName {:name "Fictional Holdings AB" :language "sv"}
                                      :jurisdiction "SE"
                                      :status "ACTIVE"
+                                     :category "GENERAL"
                                      :creationDate "1999-01-02T00:00:00Z"
                                      :registeredAs "5560000000"
                                      :registeredAt {:id "RA000544"}

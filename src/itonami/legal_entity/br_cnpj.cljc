@@ -12,7 +12,8 @@
      strip-personal が入口で落とす。
    - Estabelecimentos*.zip の telefone / email / fax は本パーサが読まない（Empresas 1 ファイルのみ）。
    - Natureza 2135（213-5、Empresário Individual）の行は入口で skip する。この行為の razao social は
-     個人名そのものなので、レコード化する前に落とす。
+     個人名そのものなので、レコード化する前に落とす。4 で始まる区分（Pessoas Físicas：個人の不動産業、
+     農業者、選挙の候補者など）も同じ理由で skip し、natureza がない行は拒否する。
 
   列順・区切り・エンコーディングは実データで確認した（推測していない）：
    - 取得ファイルは Empresas1.zip（2026-11、77906042 bytes、sha256 5aaa6308485098878c8f0da9a66a63af09b3d50aaf5fccb4eb70479fb12951b9）。
@@ -92,6 +93,9 @@
       (not (ids/cnpj-base? (:cnpj-base m))) {:reject (str "CNPJ BÁSICO が不正: " (pr-str (:cnpj-base m)))}
       (= nature-enterprise-individual (norm-natureza (:natureza-juridica m)))
       {:skip "natureza 2135（213-5、Empresário Individual）の行"}
+      (some-> (norm-natureza (:natureza-juridica m)) (str/starts-with? "4"))
+      {:skip "natureza 4xxx（Pessoas Físicas）の行"}
+      (nil? (norm-natureza (:natureza-juridica m))) {:reject "natureza がない（個人かどうか判定できない）"}
       (nil? (blank->nil (:razao-social m))) {:reject "razão social が空"}
       :else
       (let [base (:cnpj-base m)

@@ -9,7 +9,10 @@
   （https://www.mfcr.cz/cs/ministerstvo/informacni-systemy/ares 、2026-11-23 確認）は
   500件/分超過・同一照会の反復・多数の同時自動照会・複数 IP での制限回避・
   ランダム探索・セキュリティ破壊の試みを受けてアクセス制限・遮断がありうるとする。
-  個人事業主（pravniForma が 101/102/104/105/106/107/108 の fyzická osoba）は取り込まない。
+  個人（pravniForma が fyzická osoba のコード）は取り込まない。コードは ARES のコード表 PravniForma
+  （POST /ciselniky-nazevniky/vyhledat、2026-12-25 取得、
+  sha256 edcb30adb845bf048e6bc42fa1236b4dbda11c09b5b79f8c1c29aa2f8112b758）の com・res・rzp から取った。
+  424 は外国の個人、425 はその支店、100 と 103 は国内の個人。pravniForma がない件は拒否する。
   IČO が割当てられていない主体（ico が無く icoId のみ）は取り込まない。"
   (:require [clojure.string :as str]
             [itonami.legal-entity.schema :as schema]))
@@ -17,7 +20,8 @@
 (def attribution
   "Source: ARES (Administrativní registr ekonomických subjektů, Ministerstvo financí ČR). Modified by Awai Network.")
 
-(def ^:private sole-trader-forms #{"101" "102" "104" "105" "106" "107" "108"})
+(def ^:private natural-person-forms
+  #{"100" "101" "102" "103" "104" "105" "106" "107" "108" "424" "425"})
 
 (defn- field [m k]
   (let [v (get m k)]
@@ -51,7 +55,8 @@
 (defn normalize [m]
   (let [pf (field m :pravniForma)]
     (cond
-      (sole-trader-forms pf) {:skip "fyzická osoba podnikající（個人事業主）"}
+      (nil? pf) {:reject "pravniForma がない（個人かどうか判定できない）"}
+      (natural-person-forms pf) {:skip "fyzická osoba podnikající（個人事業主）"}
       :else
       (let [ico (or (field m :ico)
                     (let [id (field m :icoId)]

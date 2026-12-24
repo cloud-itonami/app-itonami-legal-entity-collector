@@ -11,14 +11,18 @@
   区切りは ;（csv/rows の区切りで 2 引数）。状態は R=登録済み、L=清算中、N=破産中
   （lihtandmed は削除済みを含まない）。破産中は :bankrupt とし、原コードは
   :entity/status-detail に残す（活動停止 :inactive と破産を混同しない）。
-  個人事業（FIE）は取り込まない。"
+  個人事業（FIE）は取り込まない。法的形態がない行は、個人かどうか判定できないため拒否する。"
   (:require [clojure.string :as str]
             [itonami.legal-entity.schema :as schema]))
 
 (def attribution
   "Source: e-Business Register (Registrite ja Infosüsteemi Amet, RIK), CC BY 4.0. Modified by Awai Network.")
 
-(def ^:private nat-person-form "Füüsilisest isikust ettevõtja")
+(defn- natural-person-form?
+  "FIE。大文字小文字と、結合文字で書かれた ü / õ の違いを無視する。"
+  [form]
+  (let [f (-> (str/lower-case form) (str/replace "u\u0308" "ü") (str/replace "o\u0303" "õ"))]
+    (or (= "fie" f) (str/starts-with? f "füüsilisest isikust ettevõtja"))))
 
 (defn- field [m k]
   (let [v (get m k)]
@@ -40,8 +44,10 @@
   (let [code (field m "ariregistri_kood")
         form (field m "ettevotja_oiguslik_vorm")
         st (field m "ettevotja_staatus")]
-    (if (= nat-person-form form)
-      {:skip "füüsilisest isikust ettevõtja（個人事業主）"}
+    (cond
+      (nil? form) {:reject "ettevotja_oiguslik_vorm がない（個人かどうか判定できない）"}
+      (natural-person-form? form) {:skip "füüsilisest isikust ettevõtja（個人事業主）"}
+      :else
       (let [r (cond-> {:entity/id (str "ee-ariregister:" code)
                        :entity/jurisdiction "EE"
                        :entity/name (field m "nimi")
